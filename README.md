@@ -4,13 +4,15 @@
 
 ## 起動
 
+公開版：https://tadacid.github.io/somatic/ を Chrome で開き「カメラで開始」（カメラなしでも「デモ」で試せる）。F キーでフルスクリーン。
+
+手元で動かす場合は、このフォルダで次を実行して http://127.0.0.1:8832 を開く。
+
 ```bash
-python3 /Users/tada/codex-work/lifeOS/scripts/port_guard.py --port 8832 --name "SOMATIC 体感テクノシンセ（プロジェクター用）"
-python3 -m http.server 8832 --bind 127.0.0.1 --directory /Users/tada/codex-work/somatic
+python3 -m http.server 8832 --bind 127.0.0.1
 ```
 
-Chrome で http://127.0.0.1:8832 を開き「カメラで開始」。F キーでフルスクリーン。
-
+- カメラの映像は端末の中だけで処理し、どこにも送信しない。設定（BPM・音量など）はブラウザの localStorage に保存する
 - 初回は骨格検出モデル（MediaPipe）を CDN から読むのでネット接続が必要
 - カメラは人の全身が映る位置に置く。プロジェクターの光が直接カメラに入らない向きがよい
 - 音はすべて Web Audio で合成（サンプル音源なし）
