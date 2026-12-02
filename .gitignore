@@ -1,0 +1,4 @@
+output/
+.claude/
+.playwright-cli/
+.DS_Store

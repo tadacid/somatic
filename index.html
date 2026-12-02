@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOMATIC — Body Techno Synth</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23ff2bd6' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2319f0ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<video id="video" playsinline muted></video>
+
+<!-- 起動画面 -->
+<section id="start">
+  <div class="start-inner">
+    <h1 class="logo">SOMATIC</h1>
+    <p class="tag">BODY × TECHNO × PSYCHEDELIA</p>
+    <p class="lead">カメラの前に<strong>全身が映るように</strong>立って、体を動かすとテクノが鳴り、映像が変わります。</p>
+    <div class="buttons">
+      <button id="btnCam" class="primary">カメラで開始</button>
+      <button id="btnDemo">デモ（カメラなし）</button>
+    </div>
+    <p id="loadStatus" aria-live="polite"></p>
+    <div class="map-grid">
+      <div><b>右手の高さ</b><span>ベースが303風のアシッドに変わり、フィルターが開く</span></div>
+      <div><b>右手を素早く振る</b><span>ダブテクノのコード（残響が繰り返す）</span></div>
+      <div><b>左手を肩より上へ</b><span>短いフレーズ（高さで音程）</span></div>
+      <div><b>左手を素早く振る</b><span>FMのブリープ（高さで音程）</span></div>
+      <div><b>右足で踏む・蹴る</b><span>タム</span></div>
+      <div><b>左足で踏む・蹴る</b><span>クラップ</span></div>
+      <div><b>頭を振る / 傾ける</b><span>ライド / ピッチが揺れる</span></div>
+      <div><b>両手を広げる</b><span>ドローンと響きが広がる・模様が万華鏡に</span></div>
+      <div><b>両手を上げる</b><span>16分で回り続けるシーケンス</span></div>
+      <div><b>しゃがむ</b><span>ブレイク（キックが抜け、音がこもり、残響が長くなる）</span></div>
+      <div><b>立ち上がる / ジャンプ</b><span>キックが低い一撃とともに戻る / キック＋ハイハット</span></div>
+      <div><b>手を振る（ゆっくりでも）</b><span>風を切る音（速いほど大きく高く）</span></div>
+      <div><b>体を動かす</b><span>背景の線がかき回されて渦を巻く・通った跡に輪郭の残像が残る・ハイハットが細かくなる</span></div>
+    </div>
+    <p class="keys">F フルスクリーン ・ H 表示 ・ P 設定 ・ L 操作一覧 ・ M ミラー ・ S 明滅 ・ X 左右入替 ・ Q 画質 ・ ↑↓ BPM ・ Space ドロップ</p>
+    <p class="warn">光が脈打つ映像が含まれます。明滅は S キーで切り替えられます。</p>
+  </div>
+</section>
+
+<!-- 誰もいない時の呼びかけ -->
+<div id="idle" hidden>
+  <p class="big">STEP IN</p>
+  <p class="small">カメラの前に立って、体を動かしてみよう</p>
+</div>
+
+<!-- 演奏中の表示 -->
+<div id="hud" hidden>
+  <div class="row"><span id="hudState" class="badge">IDLE</span><span id="hudBpm">130 BPM</span><span id="hudPeople">0人</span><span id="hudFps"></span></div>
+  <div class="meters">
+    <label>動き<i><u id="mEnergy"></u></i></label>
+    <label>しゃがみ<i><u id="mCrouch"></u></i></label>
+    <label>右手<i><u id="mRHand"></u></i></label>
+    <label>左手<i><u id="mLHand"></u></i></label>
+    <label>広げ<i><u id="mSpread"></u></i></label>
+  </div>
+  <div id="hudMsg"></div>
+</div>
+
+<!-- 操作一覧（L キー） -->
+<aside id="legend" hidden></aside>
+
+<!-- 設定（P キー） -->
+<aside id="panel" hidden>
+  <h2>設定</h2>
+  <label>カメラ<select id="selCam"></select></label>
+  <label>BPM <output id="outBpm">130</output><input id="rngBpm" type="range" min="110" max="148" step="1" value="130"></label>
+  <label>反応の感度 <output id="outSens">1.0</output><input id="rngSens" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+  <label>音量 <output id="outVol">80</output><input id="rngVol" type="range" min="0" max="100" step="1" value="80"></label>
+  <label>映像の濃さ <output id="outVis">1.0</output><input id="rngVis" type="range" min="0.3" max="1.6" step="0.1" value="1"></label>
+  <label>検出する人数<select id="selPeople"><option>1</option><option selected>2</option><option>3</option></select></label>
+  <label>検出モデル<select id="selModel"><option value="lite" selected>軽量（速い）</option><option value="full">標準（正確）</option></select></label>
+  <label class="chk"><input id="chkMirror" type="checkbox" checked>ミラー表示</label>
+  <label class="chk"><input id="chkFlash" type="checkbox" checked>明滅（音に合わせた光の脈動）</label>
+  <label class="chk"><input id="chkSil" type="checkbox" checked>シルエット（人の形を抜き出す）</label>
+  <p class="note">人数・モデル・シルエットの変更は、カメラを再起動すると反映されます。</p>
+  <div class="buttons"><button id="btnRestart">カメラを再起動</button><button id="btnClose">閉じる</button></div>
+</aside>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
